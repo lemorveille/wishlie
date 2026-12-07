@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,43 +60,43 @@ footer{padding:30px;border-top:1px solid #f3e5e9;color:#a18f95;text-align:center
   <div class="review-layout">
     <section class="panel">
       <h2>Write a review</h2>
-      <p class="description">Berikan penilaian dan ceritakan pengalamanmu menggunakan Wishlie.</p>
+      <p class="description">Rate Wishlie and share your experience with us.</p>
       <form id="reviewForm">
-        <label>Rating kamu</label>
-        <div class="stars" role="group" aria-label="Pilih rating">
-          <button type="button" class="star" data-value="1" aria-label="1 bintang">★</button>
-          <button type="button" class="star" data-value="2" aria-label="2 bintang">★</button>
-          <button type="button" class="star" data-value="3" aria-label="3 bintang">★</button>
-          <button type="button" class="star" data-value="4" aria-label="4 bintang">★</button>
-          <button type="button" class="star" data-value="5" aria-label="5 bintang">★</button>
+        <label>Your rating</label>
+        <div class="stars" role="group" aria-label="Choose a rating">
+          <button type="button" class="star" data-value="1" aria-label="1 star">★</button>
+          <button type="button" class="star" data-value="2" aria-label="2 stars">★</button>
+          <button type="button" class="star" data-value="3" aria-label="3 stars">★</button>
+          <button type="button" class="star" data-value="4" aria-label="4 stars">★</button>
+          <button type="button" class="star" data-value="5" aria-label="5 stars">★</button>
         </div>
-        <p class="rating-text" id="ratingText">Pilih 1 sampai 5 bintang</p>
-        <label for="comment">Komentar</label>
-        <textarea id="comment" maxlength="500" placeholder="Tulis pengalamanmu di sini..." required></textarea>
-        <button type="submit" class="submit" id="submitButton" disabled>Kirim review</button>
+        <p class="rating-text" id="ratingText">Choose 1 to 5 stars</p>
+        <label for="comment">Comment</label>
+        <textarea id="comment" maxlength="500" placeholder="Share your experience here..." required></textarea>
+        <button type="submit" class="submit" id="submitButton" disabled>Submit review</button>
         <p id="message" class="message" aria-live="polite"></p>
-        <div class="login-info" id="loginInfo">Memeriksa status login...</div>
+        <div class="login-info" id="loginInfo">Checking sign-in status...</div>
       </form>
     </section>
 
     <section class="panel">
       <h2>What people say</h2>
-      <p class="description">Pendapat dan pengalaman pengguna Wishlie.</p>
+      <p class="description">Thoughts and experiences shared by Wishlie users.</p>
       <div class="review-list" id="reviewList">
         <article class="review-card sample-review">
-          <div class="review-header"><span class="username">Alya <span class="sample">CONTOH</span></span><span class="review-stars">★★★★★</span></div>
-          <p class="comment">Tampilannya sangat menarik dan simpel. Aku suka konsep wishlist seperti ini!</p>
-          <p class="date">Contoh komentar</p>
+          <div class="review-header"><span class="username">Alya <span class="sample">SAMPLE</span></span><span class="review-stars">★★★★★</span></div>
+          <p class="comment">The design is attractive and simple. I love the idea of a wishlist like this!</p>
+          <p class="date">Sample comment</p>
         </article>
         <article class="review-card sample-review">
-          <div class="review-header"><span class="username">Nara <span class="sample">CONTOH</span></span><span class="review-stars">★★★★☆</span></div>
-          <p class="comment">Cocok banget untuk menyimpan barang yang ingin dibeli nanti supaya tidak lupa.</p>
-          <p class="date">Contoh komentar</p>
+          <div class="review-header"><span class="username">Nara <span class="sample">SAMPLE</span></span><span class="review-stars">★★★★☆</span></div>
+          <p class="comment">It is perfect for keeping track of things I would like to buy later.</p>
+          <p class="date">Sample comment</p>
         </article>
         <article class="review-card sample-review">
-          <div class="review-header"><span class="username">Raka <span class="sample">CONTOH</span></span><span class="review-stars">★★★★★</span></div>
-          <p class="comment">Desainnya enak dilihat dan tidak ramai. Semoga nanti bisa menambahkan foto wishlist!</p>
-          <p class="date">Contoh komentar</p>
+          <div class="review-header"><span class="username">Raka <span class="sample">SAMPLE</span></span><span class="review-stars">★★★★★</span></div>
+          <p class="comment">The design is easy on the eyes and not cluttered. I hope photo uploads can be added to wishlists!</p>
+          <p class="date">Sample comment</p>
         </article>
       </div>
     </section>
@@ -142,12 +142,12 @@ function updateSubmitState() {
 }
 function readableFirebaseError(error) {
   if (error.code === "permission-denied") {
-    return "Akses Firestore ditolak. Periksa Firestore Rules untuk koleksi reviews.";
+    return "Firestore access was denied. Check the Firestore Rules for the reviews collection.";
   }
   if (error.code === "unavailable" || error.code === "failed-precondition") {
-    return "Firestore belum tersedia atau query belum dapat dijalankan. Periksa koneksi dan Firebase Console.";
+    return "Firestore is unavailable or the query could not run. Check your connection and Firebase Console.";
   }
-  return error.message || "Terjadi kesalahan Firebase.";
+  return error.message || "A Firebase error occurred.";
 }
 
 stars.forEach((star) => {
@@ -158,7 +158,7 @@ stars.forEach((star) => {
       item.classList.toggle("active", active);
       item.setAttribute("aria-pressed", String(active));
     });
-    $("ratingText").textContent = selectedRating + " dari 5 bintang";
+    $("ratingText").textContent = selectedRating + " out of 5 stars";
     updateSubmitState();
     setMessage("");
   });
@@ -172,13 +172,13 @@ try {
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
     $("loginInfo").textContent = user
-      ? "Login sebagai " + user.email + ". Pilih rating dan kirim review!"
-      : "Login terlebih dahulu di halaman Home untuk memberikan review.";
+      ? "Signed in as " + user.email + ". Choose a rating and submit your review!"
+      : "Please sign in on the Home page before submitting a review.";
     updateSubmitState();
   }, (error) => {
     console.error("Auth state error:", error);
     currentUser = null;
-    $("loginInfo").textContent = "Status login tidak dapat diperiksa. Muat ulang halaman.";
+    $("loginInfo").textContent = "Unable to check sign-in status. Please reload the page.";
     updateSubmitState();
   });
 
@@ -198,7 +198,7 @@ try {
 
       const username = document.createElement("span");
       username.className = "username";
-      username.textContent = data.displayName || "Pengguna Wishlie";
+      username.textContent = data.displayName || "Wishlie user";
 
       const ratingStars = document.createElement("span");
       ratingStars.className = "review-stars";
@@ -211,57 +211,57 @@ try {
       const date = document.createElement("p");
       date.className = "date";
       date.textContent = data.createdAt && typeof data.createdAt.toDate === "function"
-        ? data.createdAt.toDate().toLocaleDateString("id-ID", {day:"numeric", month:"long", year:"numeric"})
-        : "Baru saja";
+        ? data.createdAt.toDate().toLocaleDateString("en-US", {day:"numeric", month:"long", year:"numeric"})
+        : "Just now";
 
       header.append(username, ratingStars);
       card.append(header, comment, date);
       reviewList.appendChild(card);
     });
   }, (error) => {
-    console.error("Gagal membaca review:", error);
-    setMessage("Review dari Firebase gagal dimuat: " + readableFirebaseError(error));
+    console.error("Failed to load reviews:", error);
+    setMessage("Failed to load reviews from Firebase: " + readableFirebaseError(error));
   });
 } catch (error) {
   console.error("Firebase initialization error:", error);
-  $("loginInfo").textContent = "Firebase gagal dimulai. Periksa konfigurasi dan koneksi internet.";
-  setMessage("Firebase gagal dimulai: " + readableFirebaseError(error));
+  $("loginInfo").textContent = "Firebase failed to initialize. Check your configuration and internet connection.";
+  setMessage("Firebase initialization failed: " + readableFirebaseError(error));
 }
 
 reviewForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (!currentUser) {
-    setMessage("Silakan login terlebih dahulu melalui halaman Home.");
+    setMessage("Please sign in first from the Home page.");
     return;
   }
   if (selectedRating < 1 || selectedRating > 5) {
-    setMessage("Pilih bintang terlebih dahulu.");
+    setMessage("Please select a star rating first.");
     return;
   }
 
   const comment = $("comment").value.trim();
   if (!comment) {
-    setMessage("Komentar wajib diisi.");
+    setMessage("Comment wajib diisi.");
     return;
   }
   if (comment.length > 500) {
-    setMessage("Komentar maksimal 500 karakter.");
+    setMessage("Comment maksimal 500 karakter.");
     return;
   }
   if (!db) {
-    setMessage("Firestore belum terhubung. Muat ulang halaman dan coba lagi.");
+    setMessage("Firestore is not connected. Reload the page and try again.");
     return;
   }
 
   submitButton.disabled = true;
-  submitButton.textContent = "Mengirim...";
+  submitButton.textContent = "Submitting...";
   setMessage("");
 
   try {
     await addDoc(collection(db, "reviews"), {
       uid: currentUser.uid,
-      displayName: currentUser.email ? currentUser.email.split("@")[0] : "Pengguna Wishlie",
+      displayName: currentUser.email ? currentUser.email.split("@")[0] : "Wishlie user",
       rating: selectedRating,
       comment: comment,
       createdAt: serverTimestamp()
@@ -273,13 +273,13 @@ reviewForm.addEventListener("submit", async (event) => {
       star.classList.remove("active");
       star.setAttribute("aria-pressed", "false");
     });
-    $("ratingText").textContent = "Pilih 1 sampai 5 bintang";
-    setMessage("Review berhasil dikirim! Terima kasih ♡", "success");
+    $("ratingText").textContent = "Choose 1 to 5 stars";
+    setMessage("Your review has been submitted! Thank you ♡", "success");
   } catch (error) {
-    console.error("Gagal mengirim review:", error);
-    setMessage("Review gagal dikirim: " + readableFirebaseError(error));
+    console.error("Failed to submit review:", error);
+    setMessage("Failed to submit review: " + readableFirebaseError(error));
   } finally {
-    submitButton.textContent = "Kirim review";
+    submitButton.textContent = "Submit review";
     updateSubmitState();
   }
 });
