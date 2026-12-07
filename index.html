@@ -66,7 +66,7 @@ label{display:block;margin:14px 0 7px;font-size:13px;font-weight:700}
     <button class="account-btn" id="accountBtn" type="button">Account</button>
     <button class="account-dot" id="accountDot" type="button" aria-label="Menu akun"></button>
     <div class="account-menu" id="accountMenu">
-      <span class="account-email" id="accountEmail">Belum login</span>
+      <span class="account-email" id="accountEmail">Memeriksa akun...</span>
       <button class="menu-action" id="switchAccount" type="button">Ganti akun / Keluar</button>
     </div>
   </div>
@@ -77,7 +77,7 @@ label{display:block;margin:14px 0 7px;font-size:13px;font-weight:700}
     <div class="hero-inner">
       <h1>Wishlie</h1>
       <p>A little space for all the things you wish for. Simpan ide, kumpulkan inspirasi, dan buat daftar keinginan yang ingin kamu wujudkan.</p>
-      <button class="login-btn" id="heroLogin" type="button">login</button>
+      <button class="login-btn" id="heroLogin" type="button">Login</button>
     </div>
   </section>
 
@@ -116,7 +116,7 @@ label{display:block;margin:14px 0 7px;font-size:13px;font-weight:700}
       <label for="email">Email</label>
       <input class="field" id="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
       <label for="password">Password</label>
-      <input class="field" id="password" type="password" placeholder="Minimal 6 karakter" minlength="6" required>
+      <input class="field" id="password" type="password" placeholder="Minimal 6 karakter" minlength="6" autocomplete="current-password" required>
       <button class="submit" id="submitBtn" type="submit">Login</button>
       <p class="message" id="message" aria-live="polite"></p>
     </form>
@@ -142,10 +142,11 @@ const firebaseConfig = {
 };
 
 const $ = (id) => document.getElementById(id);
-let auth;
+let auth = null;
 let mode = "login";
+let authReady = false;
 
-function message(text, type = "error") {
+function showMessage(text, type = "error") {
   $("message").textContent = text;
   $("message").className = "message " + type;
 }
@@ -156,20 +157,20 @@ function openModal(nextMode = "login") {
 }
 function closeModal() {
   $("authBackdrop").classList.remove("show");
-  message("");
+  showMessage("");
 }
 function setMode(nextMode) {
   mode = nextMode;
-  const login = mode === "login";
-  $("loginTab").classList.toggle("active", login);
-  $("registerTab").classList.toggle("active", !login);
-  $("modalTitle").textContent = login ? "Welcome back!" : "Create your account";
-  $("modalSubtitle").textContent = login
+  const isLogin = mode === "login";
+  $("loginTab").classList.toggle("active", isLogin);
+  $("registerTab").classList.toggle("active", !isLogin);
+  $("modalTitle").textContent = isLogin ? "Welcome back!" : "Create your account";
+  $("modalSubtitle").textContent = isLogin
     ? "Masuk untuk melanjutkan ke ruang wishlist-mu."
     : "Buat akun Wishlie menggunakan email dan password.";
-  $("submitBtn").textContent = login ? "Login" : "Buat akun";
-  $("password").autocomplete = login ? "current-password" : "new-password";
-  message("");
+  $("submitBtn").textContent = isLogin ? "Login" : "Buat akun";
+  $("password").autocomplete = isLogin ? "current-password" : "new-password";
+  showMessage("");
 }
 function authError(error) {
   const known = {
@@ -182,60 +183,80 @@ function authError(error) {
     "auth/network-request-failed": "Koneksi internet bermasalah. Coba lagi.",
     "auth/too-many-requests": "Terlalu banyak percobaan. Tunggu sebentar.",
     "auth/operation-not-allowed": "Aktifkan Email/Password di Firebase Authentication > Sign-in method.",
-    "auth/unauthorized-domain": "Domain website belum ditambahkan ke Firebase Authentication > Settings > Authorized domains."
+    "auth/unauthorized-domain": "Tambahkan domain website ke Firebase Authentication > Settings > Authorized domains."
   };
   return known[error.code] || "Firebase: " + (error.message || error.code || "Terjadi kesalahan.");
 }
 
-$("heroLogin").addEventListener("click", () => openModal("login"));
-$("accountBtn").addEventListener("click", () => {
-  if (!auth || !auth.currentUser) openModal("login");
-  else $("accountMenu").classList.toggle("open");
+$("heroLogin").addEventListener("click", () => {
+  if (auth && auth.currentUser) {
+    $("accountMenu").classList.toggle("open");
+  } else {
+    openModal("login");
+  }
 });
-$("accountDot").addEventListener("click", () => {
-  if (!auth || !auth.currentUser) openModal("login");
+function toggleAccountMenu() {
+  if (!authReady) {
+    openModal("login");
+    showMessage("Sedang menghubungkan akun. Coba lagi sebentar.", "error");
+    return;
+  }
+  if (!auth.currentUser) openModal("login");
   else $("accountMenu").classList.toggle("open");
-});
+}
+$("accountBtn").addEventListener("click", toggleAccountMenu);
+$("accountDot").addEventListener("click", toggleAccountMenu);
+
 $("switchAccount").addEventListener("click", async () => {
+  if (!auth) return;
   try {
     await signOut(auth);
     $("accountMenu").classList.remove("open");
     openModal("login");
-    message("Kamu sudah keluar. Silakan login dengan akun lain.", "success");
-  } catch (error) { message(authError(error)); }
+    showMessage("Kamu sudah keluar. Silakan login dengan akun lain.", "success");
+  } catch (error) {
+    $("accountMenu").classList.remove("open");
+    openModal("login");
+    showMessage(authError(error), "error");
+  }
 });
+
 $("loginTab").addEventListener("click", () => setMode("login"));
 $("registerTab").addEventListener("click", () => setMode("register"));
 $("closeModal").addEventListener("click", closeModal);
 $("authBackdrop").addEventListener("click", (event) => {
   if (event.target === $("authBackdrop")) closeModal();
 });
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeModal();
+});
 document.addEventListener("click", (event) => {
-  if (!event.target.closest(".account-area")) $("accountMenu").classList.remove("open");
+  if (!event.target.closest(".account-area") && !event.target.closest("#heroLogin")) $("accountMenu").classList.remove("open");
 });
 
 $("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!auth) {
-    message("Firebase belum berhasil dimuat. Pastikan internet aktif dan jalankan melalui localhost atau hosting.");
+    showMessage("Firebase belum berhasil dimuat. Periksa koneksi internet dan konfigurasi Firebase.");
     return;
   }
   const email = $("email").value.trim();
   const password = $("password").value;
   $("submitBtn").disabled = true;
   $("submitBtn").textContent = mode === "login" ? "Sedang login..." : "Membuat akun...";
-  message("");
+  showMessage("");
   try {
     if (mode === "login") {
       await signInWithEmailAndPassword(auth, email, password);
-      message("Login berhasil. Selamat datang kembali!", "success");
+      showMessage("Login berhasil. Selamat datang kembali!", "success");
     } else {
       await createUserWithEmailAndPassword(auth, email, password);
-      message("Akun berhasil dibuat. Selamat datang di Wishlie!", "success");
+      showMessage("Akun berhasil dibuat. Selamat datang di Wishlie!", "success");
     }
-    window.setTimeout(closeModal, 1000);
+    window.setTimeout(closeModal, 1200);
   } catch (error) {
-    message(authError(error));
+    console.error("Authentication error:", error);
+    showMessage(authError(error), "error");
   } finally {
     $("submitBtn").disabled = false;
     $("submitBtn").textContent = mode === "login" ? "Login" : "Buat akun";
@@ -246,13 +267,19 @@ try {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   onAuthStateChanged(auth, (user) => {
+    authReady = true;
     $("accountEmail").textContent = user ? user.email : "Belum login";
     $("accountDot").title = user ? user.email : "Login";
-    $("heroLogin").textContent = user ? "My account" : "login";
+    $("heroLogin").textContent = user ? "My account" : "Login";
+  }, (error) => {
+    console.error("Auth state error:", error);
+    authReady = true;
+    $("accountEmail").textContent = "Status akun tidak tersedia";
   });
 } catch (error) {
   console.error("Firebase initialization error:", error);
-  message("Firebase gagal dimulai. Periksa konfigurasi dan koneksi internet.");
+  $("accountEmail").textContent = "Firebase tidak terhubung";
+  showMessage("Firebase gagal dimulai. Periksa konfigurasi dan koneksi internet.");
 }
 </script>
 </body>
